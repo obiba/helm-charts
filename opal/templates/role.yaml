@@ -1,13 +1,16 @@
 {{- if .Values.rbac.create }}
+{{- range include "opal.podNamespaces" . | fromJsonArray }}
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  namespace: {{ .Values.namespace }}
+  namespace: {{ . }}
   name: pod-manager-role
   labels:
-    {{- include "obiba.labels" . | nindent 4 }}
+    {{- include "obiba.labels" $ | nindent 4 }}
 rules:
   - apiGroups: [""]
     resources: ["pods", "services", "events"]
     verbs: ["create", "delete", "get", "list", "watch"]
+{{- end }}
 {{- end }}

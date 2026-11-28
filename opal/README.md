@@ -31,7 +31,6 @@ See [UPGRADE.md](UPGRADE.md) before upgrading an existing release. In particular
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `namespace` | Kubernetes namespace | `default` |
 | `nameOverride` | Override the name of the chart | `"opal"` |
 | `global.storageClassName` | Storage class for PVCs (leave empty for default) | `""` |
 | `global.existingSecret` | Global existing secret name for credentials (can be overridden per component) | `""` |
@@ -42,7 +41,7 @@ See [UPGRADE.md](UPGRADE.md) before upgrading an existing release. In particular
 |-----------|-------------|---------|
 | `serviceAccount.create` | Create the service account and set it on the Opal pod. `false` leaves the pod on the namespace's default account | `true` |
 | `serviceAccount.name` | Service account name for Rock spawner | `rock-spawner-service-account` |
-| `rbac.create` | Create the Role and RoleBinding that let the service account create Rock pods. `false` renders neither, for an Opal that uses `opal.rock.hosts` | `true` |
+| `rbac.create` | Create the Role and RoleBinding that let the service account create Rock pods, in the release namespace and in each `opal.rock.specs[].namespace`. `false` renders none, for an Opal that uses `opal.rock.hosts` | `true` |
 
 ### MongoDB Configuration
 
@@ -246,7 +245,7 @@ This section declares the Rock servers Opal uses: either a list of servers deplo
 | `opal.rock.specs[0].type` | Rock server type | `rock` |
 | `opal.rock.specs[0].description` | Rock server description | - |
 | `opal.rock.specs[0].enabled` | Enable this Rock specification | `true` |
-| `opal.rock.specs[0].namespace` | Namespace in which pod is to be created. Empty means same as Opal's. | - |
+| `opal.rock.specs[0].namespace` | Namespace in which pod is to be created. Empty means same as Opal's. The namespace must exist; with `rbac.create`, the chart creates the Role and RoleBinding there that let Opal create pods | - |
 | `opal.rock.specs[0].nodeName` | Name of the node in which pod is to be created. | - |
 | `opal.rock.specs[0].labels[0].key` | Pod label key | - |
 | `opal.rock.specs[0].labels[0].value` | Pod label value | - |

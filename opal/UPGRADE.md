@@ -1,5 +1,11 @@
 # Opal Helm Chart Upgrade Notes
 
+## 2.2.0
+
+The `namespace` value is removed. The ServiceAccount, Role and RoleBinding are now created in the release namespace (`helm install -n ...`), next to the Opal pod, as every other resource of the chart already was. A release installed in `default`, or with `namespace` set to its release namespace, renders the same resources and needs no change; drop `namespace` from your values file. A release installed elsewhere with `namespace` left at `default` could not start Opal (`error looking up service account`) and now does.
+
+Rock pod specifications that set `opal.rock.specs[].namespace` now get a Role and RoleBinding in that namespace, bound to Opal's service account, so Opal can create pods there. Create the namespace before installing or upgrading.
+
 ## 2.1.0
 
 Chart 2.1.0 adds the option of Rock servers deployed separately (`opal.rock.hosts`) and makes the spawner's ServiceAccount, Role and RoleBinding optional (`serviceAccount.create`, `rbac.create`). All three default to the previous behaviour: an existing release upgrades with no change to its values and renders the same resources. Use `opal.rock.hosts` with `rbac.create: false` for an Opal that must not create pods; see [Opal with external Rock servers](README.md#opal-with-external-rock-servers).

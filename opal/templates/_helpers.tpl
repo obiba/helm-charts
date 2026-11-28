@@ -140,3 +140,18 @@ app.kubernetes.io/component: postgres-data
 {{ include "obiba.selectorLabels" . }}
 app.kubernetes.io/component: postgres-ids
 {{- end }}
+{{/*
+Namespaces Opal creates Rock pods in, as a JSON list: its own, plus the namespace of each pod specification that
+sets one. The namespaces themselves are not created.
+*/}}
+{{- define "opal.podNamespaces" -}}
+{{- $namespaces := list .Release.Namespace -}}
+{{- if not .Values.opal.rock.hosts -}}
+{{- range .Values.opal.rock.specs -}}
+{{- if .namespace -}}
+{{- $namespaces = append $namespaces .namespace -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- $namespaces | uniq | toJson -}}
+{{- end }}
