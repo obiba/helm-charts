@@ -6,6 +6,8 @@ The `namespace` value is removed. The ServiceAccount, Role and RoleBinding are n
 
 Rock pod specifications that set `opal.rock.specs[].namespace` now get a Role and RoleBinding in that namespace, bound to Opal's service account, so Opal can create pods there. Create the namespace before installing or upgrading.
 
+The Role and RoleBinding are renamed `<release>-pod-manager-role` and `<release>-pod-manager-rolebinding`, so that several releases can send Rock pods to the same namespace. `helm upgrade` creates the new ones before deleting `pod-manager-role` and `pod-manager-rolebinding`; update anything outside the chart that refers to the old names. Specifications with `enabled: false` get no Role or RoleBinding. A `namespace` value that differs from the release namespace now fails the install instead of being ignored.
+
 ## 2.1.0
 
 Chart 2.1.0 adds the option of Rock servers deployed separately (`opal.rock.hosts`) and makes the spawner's ServiceAccount, Role and RoleBinding optional (`serviceAccount.create`, `rbac.create`). All three default to the previous behaviour: an existing release upgrades with no change to its values and renders the same resources. Use `opal.rock.hosts` with `rbac.create: false` for an Opal that must not create pods; see [Opal with external Rock servers](README.md#opal-with-external-rock-servers).

@@ -5,7 +5,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   namespace: {{ . }}
-  name: pod-manager-role
+  name: {{ $.Release.Name }}-pod-manager-role
   labels:
     {{- include "obiba.labels" $ | nindent 4 }}
 rules:
