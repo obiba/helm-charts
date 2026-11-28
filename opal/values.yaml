@@ -69,9 +69,9 @@ mongo:
 # PostgreSQL setup: apply PostgreSQL configuration to Opal
 usePostgres:
   # Opal's own configuration (projects, permissions, users, registered databases...) on PostgreSQL
-  # instead of the embedded H2 database (Opal 6.0.0 and later). Decide before the first start: Opal
-  # writes its configuration to whatever is configured at that moment, and switching a release
-  # that already has one leaves it with an empty configuration.
+  # instead of the embedded H2 database (Opal 6.0.0 and later). Opal writes its configuration to
+  # whatever is configured at that moment: switching a release that already has one leaves it with
+  # an empty configuration, unless postgres.config.migrateEmbedded copies it over (Opal 6.3.0+).
   config: false
   data: false
   ids: false
@@ -107,6 +107,9 @@ postgres:
       database: POSTGRESCONFIG_DATABASE
       user: POSTGRESCONFIG_USER
       password: POSTGRESCONFIG_PASSWORD
+    # One-time switch (Opal 6.3.0+): copy the embedded H2 configuration (data/config) to an empty
+    # PostgreSQL database at startup. Set it back to false once the copy is verified.
+    migrateEmbedded: false
     # Service configuration
     service:
       type: ClusterIP
