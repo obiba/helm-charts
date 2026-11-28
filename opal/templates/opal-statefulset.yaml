@@ -97,6 +97,8 @@ spec:
           {{- else }}
               value: {{ .Values.postgres.config.database | quote }}
           {{- end }}
+            - name: POSTGRESCONFIG_MIGRATE_EMBEDDED
+              value: {{ .Values.postgres.config.migrateEmbedded | quote }}
           {{- end }}
           # Postgres data
           {{- if .Values.usePostgres.data }}

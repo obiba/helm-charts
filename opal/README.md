@@ -105,6 +105,7 @@ See [UPGRADE.md](UPGRADE.md) before upgrading an existing release. In particular
 | `postgres.config.existingSecretKeys.database` | Secret key for database name | `POSTGRESCONFIG_DATABASE` |
 | `postgres.config.existingSecretKeys.user` | Secret key for username | `POSTGRESCONFIG_USER` |
 | `postgres.config.existingSecretKeys.password` | Secret key for password | `POSTGRESCONFIG_PASSWORD` |
+| `postgres.config.migrateEmbedded` | One-time copy of the embedded configuration database to PostgreSQL (Opal 6.3.0 and later), see [Migrating the embedded configuration](#migrating-the-embedded-configuration) | `false` |
 | `postgres.config.service.type` | Service type (`ClusterIP`, `NodePort`, `LoadBalancer`) | `ClusterIP` |
 | `postgres.config.service.annotations` | Service annotations | `{}` |
 | `postgres.config.podSecurityContext` | Pod security context | `{}` |
@@ -425,10 +426,24 @@ postgres:
 
 The Opal image writes the connection to `conf/opal-config.properties` at every start and waits for the port to answer before starting Opal, so an internal server coming up at the same time is fine. Two things to know:
 
-- **Decide before the first start.** Opal writes its configuration to whatever database is configured at that moment. Turning `usePostgres.config` on for a release that already has a configuration on its volume gives an Opal with an empty configuration: no administrator password set, no databases registered, no projects. The first-run markers on the volume are not reset, so the first-run setup does not run again either.
+- **Decide before the first start.** Opal writes its configuration to whatever database is configured at that moment. Turning `usePostgres.config` on for a release that already has a configuration on its volume gives an Opal with an empty configuration: no administrator password set, no databases registered, no projects. The first-run markers on the volume are not reset, so the first-run setup does not run again either. To move an existing configuration, see [Migrating the embedded configuration](#migrating-the-embedded-configuration).
 - **Back it up together with the Opal volume.** On PostgreSQL the configuration is in the server, while the secret key that salts its user passwords and encrypts its stored credentials is still in `data/opal-config.xml` on the volume: a restore needs `postgres.config.backup` and `opal.backup` from the same moment.
 
 The data and IDs databases (`useMongo`, `usePostgres.data`, `usePostgres.ids`) are unchanged: they hold the data and the identifiers, and are registered in the configuration through Opal's REST API on the first run.
+
+#### Migrating the embedded configuration
+
+Since Opal 6.3.0, a release that already runs on the embedded configuration database can copy it to PostgreSQL with `postgres.config.migrateEmbedded`, a one-time switch:
+
+1. Back up the Opal volume, in particular `data/config` and `data/opal-config.xml` together (e.g. with `opal.backup`).
+2. `helm upgrade` with an Opal 6.3.0 or later image, `usePostgres.config=true`, `postgres.config.migrateEmbedded=true`, and either `postgres.config.enabled=true` or an external host. The target database must be empty.
+3. Read the per-table migration summary in the Opal pod log.
+4. Check logins, projects, permissions, databases, resources, tokens and keystores, as listed in the [Opal upgrade notes](https://github.com/obiba/opal/blob/master/UPGRADE.md) ("Upgrading to 6.3.0").
+5. `helm upgrade` again with `postgres.config.migrateEmbedded=false`.
+6. From then on, back up PostgreSQL (`postgres.config.backup`) and `data/opal-config.xml` (`opal.backup`) as a pair.
+7. Keep `data/config` until the instance is verified.
+
+Leaving the switch on is harmless: Opal skips the copy when the target already holds a configuration, and logs that the setting can be removed. To roll back, set `usePostgres.config=false`: Opal starts again on the embedded database, and configuration changes made since the copy are lost.
 
 ### Enabling Backups
 
