@@ -108,7 +108,8 @@ postgres:
       user: POSTGRESCONFIG_USER
       password: POSTGRESCONFIG_PASSWORD
     # One-time switch (Opal 6.3.0+): copy the embedded H2 configuration (data/config) to an empty
-    # PostgreSQL database at startup. Set it back to false once the copy is verified.
+    # PostgreSQL database at startup. Set it back to false once the copy is verified: left on, an
+    # empty replacement database would get the old embedded configuration again.
     migrateEmbedded: false
     # Service configuration
     service:
