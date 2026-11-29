@@ -435,15 +435,16 @@ The data and IDs databases (`useMongo`, `usePostgres.data`, `usePostgres.ids`) a
 
 Since Opal 6.3.0, a release that already runs on the embedded configuration database can copy it to PostgreSQL with `postgres.config.migrateEmbedded`, a one-time switch:
 
+1. `helm upgrade` to an Opal 6.3.0 or later image first, still on the embedded database, and let it start once: the copy needs both databases at the same schema version.
 1. Back up the Opal volume, in particular `data/config` and `data/opal-config.xml` together (e.g. with `opal.backup`).
-2. `helm upgrade` with an Opal 6.3.0 or later image, `usePostgres.config=true`, `postgres.config.migrateEmbedded=true`, and either `postgres.config.enabled=true` or an external host. The target database must be empty.
-3. Read the per-table migration summary in the Opal pod log.
-4. Check logins, projects, permissions, databases, resources, tokens and keystores, as listed in the [Opal upgrade notes](https://github.com/obiba/opal/blob/master/UPGRADE.md) ("Upgrading to 6.3.0").
-5. `helm upgrade` again with `postgres.config.migrateEmbedded=false`.
-6. From then on, back up PostgreSQL (`postgres.config.backup`) and `data/opal-config.xml` (`opal.backup`) as a pair.
-7. Keep `data/config` until the instance is verified.
+1. `helm upgrade` with `usePostgres.config=true`, `postgres.config.migrateEmbedded=true`, and either `postgres.config.enabled=true` or an external host. The target database must be empty.
+1. Read the per-table migration summary in the Opal pod log.
+1. Check logins, projects, permissions, databases, resources, tokens and keystores, as listed in the [Opal upgrade notes](https://github.com/obiba/opal/blob/master/UPGRADE.md) ("Upgrading to 6.3.0").
+1. `helm upgrade` again with `postgres.config.migrateEmbedded=false`.
+1. From then on, back up PostgreSQL (`postgres.config.backup`) and `data/opal-config.xml` (`opal.backup`) as a pair.
+1. Keep `data/config` until the instance is verified.
 
-Leaving the switch on is harmless: Opal skips the copy when the target already holds a configuration, and logs that the setting can be removed. To roll back, set `usePostgres.config=false`: Opal starts again on the embedded database, and configuration changes made since the copy are lost.
+Do not leave the switch on: Opal skips the copy while PostgreSQL holds a configuration, but should that database be replaced by an empty one while `data/config` still exists, the old embedded configuration would be copied there again. See also [Moving the Configuration Database to PostgreSQL](https://opaldoc.obiba.org/en/dev/admin/configuration.html#config-db-migration). To roll back, set `usePostgres.config=false`: Opal starts again on the embedded database, and configuration changes made since the copy are lost.
 
 ### Enabling Backups
 
