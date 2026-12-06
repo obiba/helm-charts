@@ -38,7 +38,7 @@ mongo:
   # MongoDB connection details (internal or external)
   host: mongo
   port: "27017"
-  database: 
+  database:
     data: mongo
     ids: ids
   user: root
@@ -210,7 +210,7 @@ postgres:
 # Opal configuration
 opal:
   # Container image configuration
-  image: obiba/opal:6.1
+  image: obiba/opal:6.3
   imagePullPolicy: Always
   # Pod annotations for Opal
   podAnnotations: {}
